@@ -1,4 +1,4 @@
-﻿name: Deploy Kedai Sereh to GitHub Pages
+name: Deploy Kedai Sereh to GitHub Pages
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   group: github-pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -19,17 +19,29 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install build tools
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Verify order flow
+        run: npm test
+      - name: Build Tailwind CSS
+        run: npm run build
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload site files only
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: |
             index.html
-            styles.css
             app.js
-          include-hidden-files: false
+            menu.json
+            dist/styles.css
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
-
+        uses: actions/deploy-pages@v5

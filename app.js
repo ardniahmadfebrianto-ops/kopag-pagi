@@ -1,29 +1,180 @@
-﻿const menu=[
-{id:'kopi-sereh',name:'Kopi Sereh',category:'Kopi',price:22000,description:'Espresso, susu segar, dan sentuhan sirup sereh rumahan.',tag:'FAVORIT HARI INI',image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=700&q=80'},
-{id:'aren-latte',name:'Es Kopi Aren',category:'Kopi',price:24000,description:'Kopi susu lembut dengan manis gula aren yang pas.',tag:'BEST SELLER',image:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=700&q=80'},
-{id:'filter-coffee',name:'Kopi Tubruk',category:'Kopi',price:16000,description:'Seduhan kopi lokal yang sederhana, pekat, dan akrab.',tag:'KOPI LOKAL',image:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80'},
-{id:'matcha',name:'Matcha Susu',category:'Non-Kopi',price:25000,description:'Matcha pilihan dengan susu segar, dingin dan menenangkan.',tag:'NON-KOPI',image:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80'},
-{id:'roti-srikaya',name:'Roti Bakar Srikaya',category:'Roti & Camilan',price:18000,description:'Roti panggang renyah dengan selai srikaya buatan rumah.',tag:'BARU MATANG',image:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=700&q=80'},
-{id:'croissant',name:'Croissant Mentega',category:'Roti & Camilan',price:20000,description:'Lapisan renyah dan aroma mentega untuk teman ngopi.',tag:'DARI OVEN',image:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80'}
-];
-const rupiah=n=>'Rp '+new Intl.NumberFormat('id-ID').format(n);
-const grid=document.querySelector('#menu-grid'),cart=new Map();let currentFilter='Semua',toastTimer;
-function renderMenu(){const shown=menu.filter(x=>currentFilter==='Semua'||x.category===currentFilter);grid.innerHTML=shown.map(item=>`<article class="menu-card"><div class="menu-photo"><img src="${item.image}" alt="Contoh foto ${item.name}" loading="lazy"><span class="menu-tag">${item.tag}</span></div><div class="menu-card-body"><span class="menu-cat">${item.category}</span><div class="menu-title-row"><h3>${item.name}</h3><span class="menu-price">${rupiah(item.price)}</span></div><p class="menu-description">${item.description}</p><button class="add-button" data-add="${item.id}" aria-label="Tambah ${item.name} ke keranjang"><b>+</b> Tambah ke keranjang</button></div></article>`).join('')}
-function announce(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
-function add(id,amount=1){const next=(cart.get(id)||0)+amount;if(next<=0)cart.delete(id);else cart.set(id,next);renderCart();if(amount>0)announce(`${menu.find(x=>x.id===id).name} ditambahkan ke keranjang.`)}
-function total(){return [...cart].reduce((sum,[id,qty])=>sum+menu.find(x=>x.id===id).price*qty,0)}
-function renderCart(){const entries=[...cart];document.querySelector('#cart-count').textContent=entries.reduce((sum,[,qty])=>sum+qty,0);document.querySelector('#cart-total').textContent=rupiah(total());document.querySelector('#cart-items').innerHTML=entries.length?entries.map(([id,qty])=>{const item=menu.find(x=>x.id===id);return `<div class="cart-row"><div><strong>${item.name}</strong><small>${rupiah(item.price)} · ${rupiah(item.price*qty)}</small></div><div class="qty"><button type="button" data-qty="${id}" data-step="-1" aria-label="Kurangi ${item.name}">−</button><span>${qty}</span><button type="button" data-qty="${id}" data-step="1" aria-label="Tambah ${item.name}">+</button></div></div>`}).join(''):'<p class="empty-cart">Keranjangmu masih kosong. Pilih yang hangat-hangat dulu.</p>';document.querySelector('#order-result').hidden=true}
-function openCart(){document.querySelector('#overlay').hidden=false;document.querySelector('#cart-panel').classList.add('open');document.querySelector('#cart-panel').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.querySelector('#cart-close').focus()}
-function closeCart(){document.querySelector('#overlay').hidden=true;document.querySelector('#cart-panel').classList.remove('open');document.querySelector('#cart-panel').setAttribute('aria-hidden','true');document.body.style.overflow='';document.querySelector('#cart-open').focus()}
-document.querySelector('.filters').addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(!button)return;currentFilter=button.dataset.filter;document.querySelectorAll('.filter').forEach(el=>el.classList.toggle('active',el===button));renderMenu()});
-grid.addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(button)add(button.dataset.add)});
-document.querySelector('#cart-items').addEventListener('click',event=>{const button=event.target.closest('[data-qty]');if(button)add(button.dataset.qty,Number(button.dataset.step))});
-document.querySelector('#cart-open').addEventListener('click',openCart);document.querySelector('#cart-close').addEventListener('click',closeCart);document.querySelector('#overlay').addEventListener('click',closeCart);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.querySelector('#overlay').hidden)closeCart()});
-document.querySelector('#breakfast-add').addEventListener('click',()=>{add('aren-latte');add('roti-srikaya');openCart();announce('Paket pagi simulasi ditambahkan: Kopi Aren + Roti Srikaya.')});
-document.querySelectorAll('[name="fulfillment"]').forEach(input=>input.addEventListener('change',()=>{document.querySelector('#delivery-note').textContent=input.value==='Pesan antar'?'Area dan ongkir belum dikonfirmasi. Ini hanya simulasi pesan antar.':'Ambil pesanan di kedai. Jam buka 07.00–20.00.'}));
-document.querySelector('#order-form').addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;if(!cart.size){announce('Tambahkan menu ke keranjang dulu, ya.');return}if(!form.reportValidity())return;const data=new FormData(form),name=String(data.get('customer')).trim(),rawPhone=String(data.get('phone')),phone=rawPhone.replace(/[\s()+.-]/g,'');if(!/^[0-9]{9,15}$/.test(phone)){form.elements.phone.setCustomValidity('Masukkan nomor WhatsApp berupa 9–15 angka.');form.elements.phone.reportValidity();form.elements.phone.addEventListener('input',()=>form.elements.phone.setCustomValidity(''),{once:true});return}const lines=[...cart].map(([id,qty])=>{const item=menu.find(x=>x.id===id);return `• ${item.name} x${qty} — ${rupiah(item.price*qty)}`});const fulfillment=data.get('fulfillment'),note=String(data.get('note')).trim();const summary=`PESANAN SIMULASI — Kedai Sereh\nNama: ${name}\nWhatsApp: ${rawPhone.trim()}\n${fulfillment}\n\n${lines.join('\n')}\n\nTotal sementara: ${rupiah(total())}${note?`\nCatatan: ${note}`:''}\n\nCatatan: ini masih simulasi, mohon konfirmasi ketersediaan dan ongkir langsung ke kedai.`;document.querySelector('#order-summary').value=summary;document.querySelector('#whatsapp-link').href=`https://wa.me/?text=${encodeURIComponent(summary)}`;document.querySelector('#order-result').hidden=false;document.querySelector('#order-result').scrollIntoView({behavior:'smooth',block:'nearest'})});
-document.querySelector('#copy-order').addEventListener('click',async()=>{const text=document.querySelector('#order-summary').value;try{await navigator.clipboard.writeText(text);announce('Ringkasan berhasil disalin.')}catch{document.querySelector('#order-summary').select();announce('Pilih lalu salin ringkasan pesanan.')}});
-renderMenu();renderCart();
-document.querySelectorAll('[name="fulfillment"]').forEach(input=>input.addEventListener('change',()=>{const delivery=input.value==='Pesan antar',area=document.querySelector('#delivery-area-wrap'),field=document.querySelector('[name="area"]');area.hidden=!delivery;field.required=delivery;document.querySelector('#delivery-note').textContent=delivery?'Area dan ongkir belum dikonfirmasi. Ini hanya simulasi pesan antar.':'Ambil pesanan di kedai. Jam buka 07.00–20.00.'}));
-document.querySelector('#order-form').addEventListener('submit',()=>{const area=document.querySelector('#delivery-area-wrap');if(!area.hidden){const note=document.querySelector('[name="note"]'),zone=document.querySelector('[name="area"]').value.trim();note.value=`Area pengantaran: ${zone}${note.value.trim()?` — Catatan: ${note.value.trim()}`:''}`}},true);
+const rupiah = value => `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+const grid = document.querySelector('#menu-grid');
+const cart = new Map();
+let menu = [];
+let currentFilter = 'Semua';
+let toastTimer;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+function renderMenu() {
+  const visible = menu.filter(item => currentFilter === 'Semua' || item.category === currentFilter);
+  if (!visible.length) {
+    grid.innerHTML = '<p class="empty-cart">Menu untuk kategori ini belum tersedia.</p>';
+    return;
+  }
+  grid.innerHTML = visible.map(item => `
+    <article class="menu-card">
+      <div class="menu-photo">
+        <img src="${escapeHtml(item.image)}" alt="Contoh foto ${escapeHtml(item.name)}" loading="lazy">
+        <span class="menu-tag">${escapeHtml(item.tag)}</span>
+      </div>
+      <div class="menu-card-body">
+        <span class="menu-cat">${escapeHtml(item.category)}</span>
+        <div class="menu-title-row"><h3>${escapeHtml(item.name)}</h3><span class="menu-price">${rupiah(item.price)}</span></div>
+        <p class="menu-description">${escapeHtml(item.description)}</p>
+        <button class="add-button" data-add="${escapeHtml(item.id)}" aria-label="Tambah ${escapeHtml(item.name)} ke keranjang"><b>+</b> Tambah ke keranjang</button>
+      </div>
+    </article>`).join('');
+}
+
+function announce(message) {
+  const toast = document.querySelector('#toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+}
+
+function total() {
+  return [...cart].reduce((sum, [id, quantity]) => {
+    const item = menu.find(product => product.id === id);
+    return sum + (item ? item.price * quantity : 0);
+  }, 0);
+}
+
+function renderCart() {
+  const entries = [...cart].filter(([id]) => menu.some(item => item.id === id));
+  document.querySelector('#cart-count').textContent = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
+  document.querySelector('#cart-total').textContent = rupiah(total());
+  document.querySelector('#cart-items').innerHTML = entries.length ? entries.map(([id, quantity]) => {
+    const item = menu.find(product => product.id === id);
+    return `<div class="cart-row"><div><strong>${escapeHtml(item.name)}</strong><small>${rupiah(item.price)} · ${rupiah(item.price * quantity)}</small></div><div class="qty"><button type="button" data-qty="${escapeHtml(id)}" data-step="-1" aria-label="Kurangi ${escapeHtml(item.name)}">−</button><span>${quantity}</span><button type="button" data-qty="${escapeHtml(id)}" data-step="1" aria-label="Tambah ${escapeHtml(item.name)}">+</button></div></div>`;
+  }).join('') : '<p class="empty-cart">Keranjangmu masih kosong. Pilih yang hangat-hangat dulu.</p>';
+  document.querySelector('#order-result').hidden = true;
+}
+
+function add(id, amount = 1) {
+  const item = menu.find(product => product.id === id);
+  if (!item) return;
+  const next = (cart.get(id) || 0) + amount;
+  if (next <= 0) cart.delete(id); else cart.set(id, next);
+  renderCart();
+  if (amount > 0) announce(`${item.name} ditambahkan ke keranjang.`);
+}
+
+function openCart() {
+  document.querySelector('#overlay').hidden = false;
+  document.querySelector('#cart-panel').classList.add('open');
+  document.querySelector('#cart-panel').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('#cart-close').focus();
+}
+
+function closeCart() {
+  document.querySelector('#overlay').hidden = true;
+  document.querySelector('#cart-panel').classList.remove('open');
+  document.querySelector('#cart-panel').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  document.querySelector('#cart-open').focus();
+}
+
+function updateFulfillment() {
+  const isDelivery = document.querySelector('[name="fulfillment"]:checked').value === 'Pesan antar';
+  const areaWrap = document.querySelector('#delivery-area-wrap');
+  const areaInput = document.querySelector('[name="area"]');
+  areaWrap.hidden = !isDelivery;
+  areaInput.required = isDelivery;
+  document.querySelector('#delivery-note').textContent = isDelivery
+    ? 'Area dan ongkir belum dikonfirmasi. Ini hanya simulasi pesan antar.'
+    : 'Ambil pesanan di kedai. Jam buka 07.00–20.00.';
+}
+
+async function loadMenu() {
+  try {
+    const response = await fetch('./menu.json');
+    if (!response.ok) throw new Error('menu request failed');
+    const data = await response.json();
+    const valid = Array.isArray(data) && data.length > 0 && data.every(item =>
+      typeof item.id === 'string' && typeof item.name === 'string' &&
+      typeof item.category === 'string' && Number.isFinite(item.price) && item.price >= 0 &&
+      typeof item.description === 'string' && typeof item.tag === 'string' &&
+      typeof item.image === 'string' && /^https:\/\//.test(item.image));
+    if (!valid) throw new Error('menu data invalid');
+    menu = data;
+    renderMenu();
+    renderCart();
+  } catch {
+    grid.innerHTML = '<p class="empty-cart">Menu belum bisa dimuat. Coba muat ulang halaman atau hubungi kedai.</p>';
+    document.querySelector('#breakfast-add').disabled = true;
+  }
+}
+
+document.querySelector('.filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+  currentFilter = button.dataset.filter;
+  document.querySelectorAll('.filter').forEach(filter => filter.classList.toggle('active', filter === button));
+  renderMenu();
+});
+grid.addEventListener('click', event => { const button = event.target.closest('[data-add]'); if (button) add(button.dataset.add); });
+document.querySelector('#cart-items').addEventListener('click', event => { const button = event.target.closest('[data-qty]'); if (button) add(button.dataset.qty, Number(button.dataset.step)); });
+document.querySelector('#cart-open').addEventListener('click', openCart);
+document.querySelector('#cart-close').addEventListener('click', closeCart);
+document.querySelector('#overlay').addEventListener('click', closeCart);
+document.addEventListener('keydown', event => {
+  const panel = document.querySelector('#cart-panel');
+  if (event.key === 'Escape' && !document.querySelector('#overlay').hidden) closeCart();
+  if (event.key === 'Tab' && !document.querySelector('#overlay').hidden) {
+    const focusable = [...panel.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),a[href]')].filter(el => !el.closest('[hidden]'));
+    const first = focusable[0], last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+});
+document.querySelector('#breakfast-add').addEventListener('click', () => {
+  add('aren-latte'); add('roti-srikaya'); openCart();
+  announce('Paket pagi simulasi ditambahkan: Kopi Aren + Roti Srikaya.');
+});
+document.querySelectorAll('[name="fulfillment"]').forEach(input => input.addEventListener('change', updateFulfillment));
+document.querySelector('#order-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!cart.size) { announce('Tambahkan menu ke keranjang dulu, ya.'); return; }
+  if (!form.reportValidity()) return;
+  const data = new FormData(form);
+  const name = String(data.get('customer')).trim();
+  const rawPhone = String(data.get('phone')).trim();
+  const phoneInput = form.elements.phone;
+  phoneInput.setCustomValidity('');
+  if (!/^[0-9]{9,15}$/.test(rawPhone.replace(/[\s()+.-]/g, ''))) {
+    phoneInput.setCustomValidity('Masukkan nomor WhatsApp berupa 9–15 angka.');
+    phoneInput.reportValidity();
+    return;
+  }
+  const fulfillment = String(data.get('fulfillment'));
+  const area = fulfillment === 'Pesan antar' ? String(data.get('area') || '').trim() : '';
+  const note = String(data.get('note')).trim();
+  const lines = [...cart].map(([id, quantity]) => {
+    const item = menu.find(product => product.id === id);
+    return `• ${item.name} x${quantity} — ${rupiah(item.price * quantity)}`;
+  });
+  const summary = `PESANAN SIMULASI — Kedai Sereh\nNama: ${name}\nWhatsApp: ${rawPhone}\n${fulfillment}${area ? ` — Area: ${area}` : ''}\n\n${lines.join('\n')}\n\nTotal sementara: ${rupiah(total())}${note ? `\nCatatan: ${note}` : ''}\n\nCatatan: ini masih simulasi, mohon konfirmasi ketersediaan dan ongkir langsung ke kedai.`;
+  document.querySelector('#order-summary').value = summary;
+  document.querySelector('#whatsapp-link').href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+  document.querySelector('#order-result').hidden = false;
+  document.querySelector('#order-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+document.querySelector('#order-form').addEventListener('input', event => {
+  if (event.target === document.querySelector('[name="phone"]')) event.target.setCustomValidity('');
+});
+document.querySelector('#copy-order').addEventListener('click', async () => {
+  const summary = document.querySelector('#order-summary');
+  try { await navigator.clipboard.writeText(summary.value); announce('Ringkasan berhasil disalin.'); }
+  catch { summary.select(); announce('Pilih lalu salin ringkasan pesanan.'); }
+});
+
+renderCart();
+loadMenu();

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "kopi-sereh",
+    "name": "Kopi Sereh",
+    "category": "Kopi",
+    "price": 22000,
+    "description": "Espresso, susu segar, dan sentuhan sirup sereh rumahan.",
+    "tag": "FAVORIT HARI INI",
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=700&q=80"
+  },
+  {
+    "id": "aren-latte",
+    "name": "Es Kopi Aren",
+    "category": "Kopi",
+    "price": 24000,
+    "description": "Kopi susu lembut dengan manis gula aren yang pas.",
+    "tag": "BEST SELLER",
+    "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=700&q=80"
+  },
+  {
+    "id": "filter-coffee",
+    "name": "Kopi Tubruk",
+    "category": "Kopi",
+    "price": 16000,
+    "description": "Seduhan kopi lokal yang sederhana, pekat, dan akrab.",
+    "tag": "KOPI LOKAL",
+    "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80"
+  },
+  {
+    "id": "matcha",
+    "name": "Matcha Susu",
+    "category": "Non-Kopi",
+    "price": 25000,
+    "description": "Matcha pilihan dengan susu segar, dingin dan menenangkan.",
+    "tag": "NON-KOPI",
+    "image": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80"
+  },
+  {
+    "id": "roti-srikaya",
+    "name": "Roti Bakar Srikaya",
+    "category": "Roti & Camilan",
+    "price": 18000,
+    "description": "Roti panggang renyah dengan selai srikaya buatan rumah.",
+    "tag": "BARU MATANG",
+    "image": "https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=700&q=80"
+  },
+  {
+    "id": "croissant",
+    "name": "Croissant Mentega",
+    "category": "Roti & Camilan",
+    "price": 20000,
+    "description": "Lapisan renyah dan aroma mentega untuk teman ngopi.",
+    "tag": "DARI OVEN",
+    "image": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80"
+  }
+]

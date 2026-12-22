@@ -1,0 +1,14 @@
+{
+  "name": "kedai-sereh-pages",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./tailwind.input.css -o ./dist/styles.css --minify",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.1.0"
+  }
+}
