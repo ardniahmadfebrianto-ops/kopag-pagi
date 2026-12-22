@@ -37,11 +37,7 @@ jobs:
       - name: Upload site files only
         uses: actions/upload-pages-artifact@v5
         with:
-          path: |
-            index.html
-            app.js
-            menu.json
-            dist/styles.css
+          path: dist/site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
